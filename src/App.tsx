@@ -1,0 +1,63 @@
+import type { ApiSearchResponse } from "./type/apiBook";
+import type { Book } from "./type/book";
+import { useState, useEffect } from "react";
+
+async function getBooks() {
+  const response = await fetch(
+    "https://openlibrary.org/search.json?q=naruto&fields=key,title,author_name,first_publish_year,subject,cover_i&limit=5",
+  );
+
+  if (!response.ok) {
+    throw new Error(`Response status: ${response.status}`);
+  }
+
+  const data: ApiSearchResponse = await response.json();
+  console.log(data.docs);
+
+  const books: Book[] = data.docs.map((book) => {
+    return {
+      id: book.key,
+      title: book.title,
+      author: book.author_name?.[0] || "unknown author",
+      publishDate: book.first_publish_year?.toString() || "Unknown",
+      genre: book.subject ?? [],
+      coverUrl: book.cover_i
+        ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+        : undefined,
+    };
+  });
+
+  console.log(books);
+
+  return books;
+}
+
+function App() {
+  const [books, setBooks] = useState<Book[]>([]);
+  useEffect(() => {
+    async function loadBooks() {
+      const result = await getBooks();
+      setBooks(result);
+    }
+    loadBooks();
+  }, []);
+
+  console.log(books);
+  return (
+    <main>
+      <h1>Book Tracker</h1>
+      {books.map((book) => {
+        return (
+          <article key={book.id}>
+            <h2>{book.title}</h2>
+            <p>Author:{book.author}</p>
+            <p>Publish:{book.publishDate}</p>
+            {book.coverUrl && <img src={book.coverUrl} alt={book.title} />}
+          </article>
+        );
+      })}
+    </main>
+  );
+}
+
+export default App;
