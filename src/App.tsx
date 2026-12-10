@@ -36,8 +36,12 @@ function App() {
   const [books, setBooks] = useState<Book[]>([]);
   useEffect(() => {
     async function loadBooks() {
-      const result = await getBooks();
-      setBooks(result);
+      try {
+        const result = await getBooks();
+        setBooks(result);
+      } catch(error) {
+        console.error(error);
+      }
     }
     loadBooks();
   }, []);
