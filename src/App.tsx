@@ -2,9 +2,9 @@ import type { ApiSearchResponse } from "./type/apiBook";
 import type { Book } from "./type/book";
 import { useState, useEffect } from "react";
 
-async function getBooks() {
+async function getBooks(keyword: string) {
   const response = await fetch(
-    "https://openlibrary.org/search.json?q=naruto&fields=key,title,author_name,first_publish_year,subject,cover_i&limit=5",
+    `https://openlibrary.org/search.json?q=${encodeURIComponent(keyword)}&fields=key,title,author_name,first_publish_year,subject,cover_i&limit=5`,
   );
 
   if (!response.ok) {
@@ -35,14 +35,21 @@ async function getBooks() {
 function App() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setIsLoading] = useState(true);
-  const [error ,setError ] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [keyword, setKeyword] = useState<string>("");
+
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    console.log(keyword);
+  };
+
   useEffect(() => {
     async function loadBooks() {
       try {
-        const result = await getBooks();
+        const result = await getBooks("harry potter");
         setBooks(result);
       } catch (error) {
-        setError("Error and there is no book to show")
+        setError("Error and there is no book to show");
         console.error(error);
       } finally {
         setIsLoading(false);
@@ -55,6 +62,10 @@ function App() {
   return (
     <main>
       <h1>Book Tracker</h1>
+      <form onSubmit={handleSubmit}>
+        <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+        <button type="submit">Search</button>
+      </form>
       {loading && "Loading"}
       {error && <p>{error}</p>}
       {books.map((book) => {
