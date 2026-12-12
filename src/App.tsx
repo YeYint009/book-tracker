@@ -34,13 +34,18 @@ async function getBooks() {
 
 function App() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setIsLoading] = useState(true);
+  const [error ,setError ] = useState<string>("");
   useEffect(() => {
     async function loadBooks() {
       try {
         const result = await getBooks();
         setBooks(result);
-      } catch(error) {
+      } catch (error) {
+        setError("Error and there is no book to show")
         console.error(error);
+      } finally {
+        setIsLoading(false);
       }
     }
     loadBooks();
@@ -50,6 +55,8 @@ function App() {
   return (
     <main>
       <h1>Book Tracker</h1>
+      {loading && "Loading"}
+      {error && <p>{error}</p>}
       {books.map((book) => {
         return (
           <article key={book.id}>
