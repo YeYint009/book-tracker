@@ -12,7 +12,6 @@ async function getBooks(keyword: string) {
   }
 
   const data: ApiSearchResponse = await response.json();
-  console.log(data.docs);
 
   const books: Book[] = data.docs.map((book) => {
     return {
@@ -27,8 +26,6 @@ async function getBooks(keyword: string) {
     };
   });
 
-  console.log(books);
-
   return books;
 }
 
@@ -37,16 +34,20 @@ function App() {
   const [loading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>("");
   const [keyword, setKeyword] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("Harry potter");
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(keyword);
+    setSearchQuery(keyword);
   };
 
   useEffect(() => {
     async function loadBooks() {
+      setIsLoading(true);
+      setError("")
       try {
-        const result = await getBooks("harry potter");
+        const result = await getBooks(searchQuery);
+
         setBooks(result);
       } catch (error) {
         setError("Error and there is no book to show");
@@ -56,14 +57,16 @@ function App() {
       }
     }
     loadBooks();
-  }, []);
-
-  console.log(books);
+  }, [searchQuery]);
   return (
     <main>
       <h1>Book Tracker</h1>
       <form onSubmit={handleSubmit}>
-        <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+        <input
+          type="text"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+        />
         <button type="submit">Search</button>
       </form>
       {loading && "Loading"}
