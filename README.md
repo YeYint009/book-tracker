@@ -3,7 +3,7 @@
 A simple web app to search for books and view their information,
 using the Open Library API.
 
-🔗 Live demo: (coming soon)
+🔗 Live demo: https://book-tracker-nine-ashy.vercel.app/
 
 ## Features
 
